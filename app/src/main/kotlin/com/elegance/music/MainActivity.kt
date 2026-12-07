@@ -9,14 +9,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,13 +30,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -62,8 +54,6 @@ import com.elegance.music.ui.components.AppRoute
 import com.elegance.music.ui.components.AppleBottomBar
 import com.elegance.music.ui.components.BottomMusicDock
 import com.elegance.music.ui.components.BottomPlaylistSheet
-import com.elegance.music.ui.components.SpotlightCoachOverlay
-import com.elegance.music.ui.components.SpotlightStep
 import com.elegance.music.ui.screens.CollectionDetailScreen
 import com.elegance.music.ui.screens.HomeScreen
 import com.elegance.music.ui.screens.LibraryScreen
@@ -151,80 +141,72 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            AnimatedContent(
-                targetState = rootPhase,
-                transitionSpec = {
-                    fadeIn(animationSpec = tween(240)) togetherWith fadeOut(animationSpec = tween(200))
-                },
-                label = "rootTransition",
-            ) { phase ->
-                when (phase) {
-                    0 -> {
-                        Box(modifier = Modifier.fillMaxSize().background(Color.Black))
-                    }
+            when (rootPhase) {
+                0 -> {
+                    Box(modifier = Modifier.fillMaxSize().background(Color.Black))
+                }
 
-                    1 -> {
-                        EleganceTheme(themeMode = draftTheme, uiScale = draftUiScale) {
-                            val mono = LocalMonochrome.current
-                            if (showOnboardingLogin) {
-                                BackHandler { showOnboardingLogin = false }
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxSize()
-                                            .background(mono.background)
-                                            .statusBarsPadding(),
-                                ) {
-                                    LoginScreen(
-                                        session = session,
-                                        onAuthenticated = { newSession ->
-                                            settingsVm.saveSession(newSession)
-                                            if (draftName.isBlank() && newSession.accountName.isNotBlank()) {
-                                                draftName = newSession.accountName
-                                            }
-                                            showOnboardingLogin = false
-                                        },
-                                        onSignOut = settingsVm::signOut,
-                                        onBack = { showOnboardingLogin = false },
-                                    )
-                                }
-                            } else {
-                                OnboardingScreen(
+                1 -> {
+                    EleganceTheme(themeMode = draftTheme, uiScale = draftUiScale) {
+                        val mono = LocalMonochrome.current
+                        if (showOnboardingLogin) {
+                            BackHandler { showOnboardingLogin = false }
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .background(mono.background)
+                                        .statusBarsPadding(),
+                            ) {
+                                LoginScreen(
                                     session = session,
-                                    displayName = draftName,
-                                    preferredGenres = draftGenres,
-                                    selectedTheme = draftTheme,
-                                    selectedUiScale = draftUiScale,
-                                    onDisplayNameChange = { draftName = it },
-                                    onToggleGenre = { genre ->
-                                        draftGenres =
-                                            if (genre in draftGenres) draftGenres - genre
-                                            else draftGenres + genre
+                                    onAuthenticated = { newSession ->
+                                        settingsVm.saveSession(newSession)
+                                        if (draftName.isBlank() && newSession.accountName.isNotBlank()) {
+                                            draftName = newSession.accountName
+                                        }
+                                        showOnboardingLogin = false
                                     },
-                                    onSelectTheme = { draftTheme = it },
-                                    onChangeUiScale = { draftUiScale = it },
-                                    onOpenGoogleSignIn = { showOnboardingLogin = true },
-                                    onComplete = {
-                                        settingsVm.completeOnboarding(
-                                            themeMode = draftTheme,
-                                            uiScale = draftUiScale,
-                                            displayName = draftName.trim(),
-                                            preferredGenres = draftGenres,
-                                        )
-                                    },
+                                    onSignOut = settingsVm::signOut,
+                                    onBack = { showOnboardingLogin = false },
                                 )
                             }
+                        } else {
+                            OnboardingScreen(
+                                session = session,
+                                displayName = draftName,
+                                preferredGenres = draftGenres,
+                                selectedTheme = draftTheme,
+                                selectedUiScale = draftUiScale,
+                                onDisplayNameChange = { draftName = it },
+                                onToggleGenre = { genre ->
+                                    draftGenres =
+                                        if (genre in draftGenres) draftGenres - genre
+                                        else draftGenres + genre
+                                },
+                                onSelectTheme = { draftTheme = it },
+                                onChangeUiScale = { draftUiScale = it },
+                                onOpenGoogleSignIn = { showOnboardingLogin = true },
+                                onComplete = {
+                                    settingsVm.completeOnboarding(
+                                        themeMode = draftTheme,
+                                        uiScale = draftUiScale,
+                                        displayName = draftName.trim(),
+                                        preferredGenres = draftGenres,
+                                    )
+                                },
+                            )
                         }
                     }
+                }
 
-                    else -> {
-                        val activeSettings = currentSettings ?: return@AnimatedContent
-                        EleganceTheme(
-                            themeMode = activeSettings.themeMode,
-                            uiScale = activeSettings.uiScale,
-                        ) {
-                            EleganceRootScreen(settingsVm = settingsVm, settings = activeSettings)
-                        }
+                else -> {
+                    val activeSettings = currentSettings ?: return@setContent
+                    EleganceTheme(
+                        themeMode = activeSettings.themeMode,
+                        uiScale = activeSettings.uiScale,
+                    ) {
+                        EleganceRootScreen(settingsVm = settingsVm, settings = activeSettings)
                     }
                 }
             }
@@ -269,14 +251,6 @@ private fun EleganceRootScreen(
     var bottomSheetInitialTab by remember { mutableStateOf<Int?>(null) }
     var libraryInitialTab by remember { mutableIntStateOf(0) }
     var playlistPickerSong by remember { mutableStateOf<SongItem?>(null) }
-    val spotlightBounds = remember { mutableStateMapOf<SpotlightStep, Rect>() }
-    var spotlightIndex by remember { mutableIntStateOf(0) }
-
-    LaunchedEffect(settings.coachTourCompleted) {
-        if (!settings.coachTourCompleted) {
-            spotlightIndex = 0
-        }
-    }
 
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(playback.errorMessage) {
@@ -318,10 +292,10 @@ private fun EleganceRootScreen(
             NavHost(
                 navController = navController,
                 startDestination = AppRoute.HOME,
-                enterTransition = { fadeIn(animationSpec = tween(200)) },
-                exitTransition = { fadeOut(animationSpec = tween(180)) },
-                popEnterTransition = { fadeIn(animationSpec = tween(200)) },
-                popExitTransition = { fadeOut(animationSpec = tween(180)) },
+                enterTransition = { EnterTransition.None },
+                exitTransition = { ExitTransition.None },
+                popEnterTransition = { EnterTransition.None },
+                popExitTransition = { ExitTransition.None },
                 modifier = Modifier.fillMaxSize().statusBarsPadding(),
             ) {
                 composable(AppRoute.HOME) {
@@ -341,7 +315,8 @@ private fun EleganceRootScreen(
                             libraryInitialTab = 3
                             navigateTab(AppRoute.LIBRARY)
                         },
-                        onReportDownloadBounds = { rect -> spotlightBounds[SpotlightStep.DOWNLOAD] = rect },
+                        showQuickTip = !settings.coachTourCompleted,
+                        onDismissQuickTip = settingsVm::completeCoachTour,
                         onOpenAccount = { navigateTo(AppRoute.ACCOUNT) },
                         onOpenSettings = { navigateTo(AppRoute.SETTINGS) },
                     )
@@ -566,41 +541,12 @@ private fun EleganceRootScreen(
                             showBottomPlaylists = true
                         },
                         onOpenSearch = { navigateTab(AppRoute.SEARCH) },
-                        onReportNavBounds = { rect -> spotlightBounds[SpotlightStep.BOTTOM_NAV] = rect },
-                        onReportSearchBounds = { rect -> spotlightBounds[SpotlightStep.SEARCH] = rect },
                     )
                 }
             }
 
-            AnimatedVisibility(
-                visible =
-                    !settings.coachTourCompleted &&
-                        currentRoute == AppRoute.HOME &&
-                        !showPlayerSheet &&
-                        !showBottomPlaylists,
-                enter = fadeIn(animationSpec = tween(260)),
-                exit = fadeOut(animationSpec = tween(200)),
-            ) {
-                val activeStep = SpotlightStep.entries.getOrElse(spotlightIndex) { SpotlightStep.SEARCH }
-                SpotlightCoachOverlay(
-                    step = activeStep,
-                    targetBounds = spotlightBounds,
-                    onNext = {
-                        if (spotlightIndex < SpotlightStep.entries.lastIndex) {
-                            spotlightIndex++
-                        } else {
-                            settingsVm.completeCoachTour()
-                        }
-                    },
-                    onSkip = settingsVm::completeCoachTour,
-                )
-            }
-
-            AnimatedVisibility(
-                visible = showPlayerSheet && playback.currentSong != null,
-                enter = slideInVertically(animationSpec = tween(260)) { it } + fadeIn(animationSpec = tween(220)),
-                exit = slideOutVertically(animationSpec = tween(220)) { it } + fadeOut(animationSpec = tween(180)),
-            ) {
+            if (showPlayerSheet && playback.currentSong != null) {
+                BackHandler { showPlayerSheet = false }
                 val activeSong = playback.currentSong
                 PlayerSheet(
                     playback = playback,

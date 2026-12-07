@@ -1,11 +1,5 @@
 package com.elegance.music.ui.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -57,8 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -70,7 +62,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
+import coil3.request.allowRgb565
 import coil3.request.crossfade
+import coil3.size.Scale
 import com.elegance.innertube.models.SongItem
 import com.elegance.music.data.download.DownloadProgress
 import com.elegance.music.data.download.DownloadStatus
@@ -198,8 +192,8 @@ fun highResArtworkUrl(url: String?, minPx: Int): String? {
     if (GOOGLE_USER_CONTENT_REGEX.containsMatchIn(url)) {
         val target =
             when {
-                minPx >= 400 -> "=w1080-h1080-l90-rj"
-                minPx >= 160 -> "=w544-h544-l90-rj"
+                minPx >= 280 -> "=w400-h400-l80-rj"
+                minPx >= 80 -> "=w180-h180-l80-rj"
                 else -> return url
             }
         return when {
@@ -229,20 +223,23 @@ fun MonochromeArtwork(
         remember(size, density) {
             val raw = with(density) { size.roundToPx() }
             when {
-                size >= 140.dp -> raw.coerceAtLeast(480)
-                size >= 44.dp -> raw.coerceAtLeast(180)
-                else -> raw
+                size >= 140.dp -> raw.coerceIn(280, 400)
+                size >= 44.dp -> raw.coerceIn(120, 220)
+                else -> raw.coerceIn(64, 128)
             }
         }
     val upgradedUrl = remember(url, targetPx) { highResArtworkUrl(url, targetPx) }
     var useFallback by remember(url, upgradedUrl) { mutableStateOf(false) }
     val activeUrl = if (useFallback) url else upgradedUrl
     val request =
-        remember(activeUrl, context) {
+        remember(activeUrl, targetPx, context) {
             activeUrl?.takeIf { it.isNotBlank() }?.let { data ->
                 ImageRequest.Builder(context)
                     .data(data)
-                    .crossfade(true)
+                    .size(targetPx, targetPx)
+                    .scale(Scale.FILL)
+                    .allowRgb565(true)
+                    .crossfade(false)
                     .build()
             }
         }
@@ -260,7 +257,7 @@ fun MonochromeArtwork(
                 model = request,
                 contentDescription = contentDescription,
                 contentScale = ContentScale.Crop,
-                filterQuality = FilterQuality.High,
+                filterQuality = FilterQuality.Low,
                 onError = {
                     if (!useFallback && upgradedUrl != url) {
                         useFallback = true
@@ -616,29 +613,11 @@ fun ShimmerBox(
     cornerRadius: Dp = 8.dp,
 ) {
     val mono = LocalMonochrome.current
-    val transition = rememberInfiniteTransition(label = "monoShimmer")
-    val shift by transition.animateFloat(
-        initialValue = -300f,
-        targetValue = 900f,
-        animationSpec =
-            infiniteRepeatable(
-                animation = tween(durationMillis = 1200, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart,
-            ),
-        label = "shimmerShift",
-    )
-    val highlight = mono.inkPrimary.copy(alpha = if (mono.isDark) 0.10f else 0.07f)
-    val brush =
-        Brush.linearGradient(
-            colors = listOf(mono.surfaceElevated, highlight, mono.surfaceElevated),
-            start = Offset(shift, 0f),
-            end = Offset(shift + 320f, 180f),
-        )
     Box(
         modifier =
             modifier
                 .clip(RoundedCornerShape(cornerRadius))
-                .background(brush),
+                .background(mono.surfaceElevated),
     )
 }
 

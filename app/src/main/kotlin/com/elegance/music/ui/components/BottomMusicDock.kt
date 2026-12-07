@@ -57,9 +57,8 @@ fun BottomMusicDock(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        color = mono.surfaceGlass,
+        color = mono.surfaceElevated,
         border = BorderStroke(0.6.dp, mono.hairline),
-        shadowElevation = 10.dp,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             if (song != null && playback.durationMs > 0L) {

@@ -120,7 +120,7 @@ fun SettingsScreen(
                     border = BorderStroke(0.6.dp, mono.hairline),
                 ) {
                     Text(
-                        text = "ALPHA RELEASE",
+                        text = "AIR ALPHA 1",
                         style = MaterialTheme.typography.labelSmall,
                         color = mono.inkSecondary,
                         modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),

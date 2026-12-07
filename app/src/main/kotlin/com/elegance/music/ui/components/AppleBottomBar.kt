@@ -23,11 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,8 +52,6 @@ fun AppleBottomBar(
     onSelectLibrary: () -> Unit,
     onOpenPlaylists: () -> Unit,
     onOpenSearch: () -> Unit,
-    onReportNavBounds: (Rect) -> Unit = {},
-    onReportSearchBounds: (Rect) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val mono = LocalMonochrome.current
@@ -69,14 +64,10 @@ fun AppleBottomBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .onGloballyPositioned { coords -> onReportNavBounds(coords.boundsInRoot()) },
+            modifier = Modifier.weight(1f),
             shape = CircleShape,
-            color = mono.surfaceGlass,
+            color = mono.surfaceElevated,
             border = BorderStroke(0.6.dp, mono.hairline),
-            shadowElevation = 12.dp,
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(4.dp),
@@ -114,13 +105,11 @@ fun AppleBottomBar(
             modifier =
                 Modifier
                     .size(52.dp * scale)
-                    .onGloballyPositioned { coords -> onReportSearchBounds(coords.boundsInRoot()) }
                     .clip(CircleShape)
                     .clickable(onClick = onOpenSearch),
             shape = CircleShape,
-            color = if (searchSelected) mono.accentBg else mono.surfaceGlass,
+            color = if (searchSelected) mono.accentBg else mono.surfaceElevated,
             border = if (searchSelected) null else BorderStroke(0.6.dp, mono.hairline),
-            shadowElevation = 12.dp,
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(

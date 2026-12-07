@@ -46,11 +46,14 @@ android {
         applicationId = "com.elegance.music"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.3.0-alpha"
+        versionCode = 5
+        versionName = "1.0-air-alpha1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
+        ndk {
+            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
+        }
     }
 
     signingConfigs {

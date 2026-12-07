@@ -113,18 +113,23 @@ class HomeViewModel @Inject constructor(
             if (YouTube.visitorData.isNullOrBlank()) {
                 YouTube.refreshVisitorData()
             }
-            loadCharts()
             YouTube.home()
                 .onSuccess { page ->
+                    val compactSections =
+                        page.sections.take(MAX_HOME_SECTIONS).map { section ->
+                            section.copy(items = section.items.take(MAX_ITEMS_PER_SECTION))
+                        }
                     _state.update {
                         it.copy(
                             chips = page.chips.orEmpty(),
                             selectedChipTitle = null,
-                            sections = page.sections,
+                            sections = compactSections,
                             isLoading = false,
                             error = null,
                         )
                     }
+                    // Load Top Charts sequentially after initial Home feed renders cleanly
+                    loadCharts()
                 }
                 .onFailure { err ->
                     _state.update {
@@ -244,9 +249,11 @@ class HomeViewModel @Inject constructor(
     }
 
     companion object {
-        private const val MAX_DISTRIBUTION_CATEGORIES = 6
-        private const val MAX_STARTER_GENRE_SECTIONS = 3
-        private const val MAX_STARTER_SONGS_PER_GENRE = 10
+        private const val MAX_DISTRIBUTION_CATEGORIES = 5
+        private const val MAX_STARTER_GENRE_SECTIONS = 1
+        private const val MAX_STARTER_SONGS_PER_GENRE = 8
+        private const val MAX_HOME_SECTIONS = 6
+        private const val MAX_ITEMS_PER_SECTION = 10
 
         fun computeCategoryDistribution(
             stats: List<CategoryListenStat>,

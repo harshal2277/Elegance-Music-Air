@@ -7,6 +7,7 @@ import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
 import coil3.disk.directory
 import coil3.memory.MemoryCache
+import coil3.request.allowRgb565
 import coil3.request.crossfade
 import com.elegance.innertube.YouTube
 import com.elegance.music.data.preferences.UserPreferences
@@ -16,6 +17,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -35,6 +37,7 @@ class EleganceApp : Application(), SingletonImageLoader.Factory {
         }
 
         appScope.launch {
+            var firstEmission = true
             userPreferences.sessionFlow
                 .distinctUntilChanged()
                 .collect { session ->
@@ -45,6 +48,11 @@ class EleganceApp : Application(), SingletonImageLoader.Factory {
                             ?: YouTube.visitorData().getOrNull()?.also { fetched ->
                                 userPreferences.updateVisitorData(fetched)
                             }
+                    if (firstEmission) {
+                        firstEmission = false
+                        // Defer cipher/QuickJS prewarm until initial UI settles on low-end CPUs
+                        delay(3_500L)
+                    }
                     streamResolver.onSessionChanged()
                 }
         }
@@ -52,12 +60,13 @@ class EleganceApp : Application(), SingletonImageLoader.Factory {
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader.Builder(context)
-            .crossfade(true)
-            .memoryCache { MemoryCache.Builder().maxSizePercent(context, 0.2).build() }
+            .crossfade(false)
+            .allowRgb565(true)
+            .memoryCache { MemoryCache.Builder().maxSizePercent(context, 0.10).build() }
             .diskCache {
                 DiskCache.Builder()
                     .directory(cacheDir.resolve("coil_cache"))
-                    .maxSizeBytes(256L * 1024L * 1024L)
+                    .maxSizeBytes(48L * 1024L * 1024L)
                     .build()
             }
             .build()

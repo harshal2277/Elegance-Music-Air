@@ -1,11 +1,5 @@
 package com.elegance.music.ui.screens
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -115,45 +109,43 @@ fun OnboardingScreen(
                     style = MaterialTheme.typography.labelSmall,
                     color = mono.inkSecondary,
                 )
-                Surface(
-                    shape = CircleShape,
-                    color = mono.surfaceElevated,
-                    border = BorderStroke(0.6.dp, mono.hairline),
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = mono.surfaceElevated,
+                        border = BorderStroke(0.6.dp, mono.hairline),
+                    ) {
+                        Text(
+                            text = "AIR ALPHA 1",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = mono.inkSecondary,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        )
+                    }
                     Text(
-                        text = "ALPHA RELEASE",
-                        style = MaterialTheme.typography.labelSmall,
+                        text = "Skip",
+                        style = MaterialTheme.typography.labelLarge,
                         color = mono.inkSecondary,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        modifier = Modifier.clip(CircleShape).clickable(onClick = onComplete).padding(horizontal = 6.dp, vertical = 3.dp),
                     )
                 }
             }
         }
 
-        AnimatedContent(
-            targetState = step,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            transitionSpec = {
-                if (targetState > initialState) {
-                    (slideInHorizontally { it / 5 } + fadeIn()) togetherWith
-                        (slideOutHorizontally { -it / 5 } + fadeOut())
-                } else {
-                    (slideInHorizontally { -it / 5 } + fadeIn()) togetherWith
-                        (slideOutHorizontally { it / 5 } + fadeOut())
-                }
-            },
-            label = "onboardingStep",
-        ) { currentStep ->
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 18.dp, vertical = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                when (currentStep) {
-                    0 -> {
+        Column(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 18.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            when (step) {
+                0 -> {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -406,7 +398,6 @@ fun OnboardingScreen(
                     }
                 }
             }
-        }
 
         HorizontalDivider(thickness = 0.6.dp, color = mono.hairline)
 

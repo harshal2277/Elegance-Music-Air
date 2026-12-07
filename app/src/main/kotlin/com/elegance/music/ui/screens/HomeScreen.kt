@@ -32,9 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -70,7 +67,8 @@ fun HomeScreen(
     onOpenPlaylist: (String) -> Unit,
     onOpenArtist: (String) -> Unit,
     onOpenDownloads: () -> Unit = {},
-    onReportDownloadBounds: (Rect) -> Unit = {},
+    showQuickTip: Boolean = false,
+    onDismissQuickTip: () -> Unit = {},
     onOpenAccount: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
@@ -99,8 +97,8 @@ fun HomeScreen(
                     )
                     Text(
                         text =
-                            if (session.isLoggedIn) "YouTube Linked · Alpha"
-                            else "Elegance Alpha · Free Streaming",
+                            if (session.isLoggedIn) "YouTube Linked · Air Alpha 1"
+                            else "Elegance Air · Alpha 1",
                         style = MaterialTheme.typography.bodyMedium,
                         color = mono.inkSecondary,
                         maxLines = 1,
@@ -113,10 +111,6 @@ fun HomeScreen(
                         icon = Icons.Rounded.Download,
                         contentDescription = "Offline Downloads",
                         onClick = onOpenDownloads,
-                        modifier =
-                            Modifier.onGloballyPositioned { coords ->
-                                onReportDownloadBounds(coords.boundsInRoot())
-                            },
                     )
                     CircularHeaderIconButton(
                         icon = Icons.Rounded.Refresh,
@@ -134,6 +128,41 @@ fun HomeScreen(
                         contentDescription = "Settings",
                         onClick = onOpenSettings,
                     )
+                }
+            }
+        }
+
+        if (showQuickTip) {
+            item(key = "air_quick_tip") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = mono.surfaceElevated,
+                    border = BorderStroke(0.6.dp, mono.hairline),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "Quick Tips",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = mono.inkPrimary,
+                            )
+                            Text(
+                                text = "Tap Search below for songs & podcasts, or ↓ on any track for audio-only offline download.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = mono.inkSecondary,
+                            )
+                        }
+                        MonochromePillButton(
+                            text = "Skip",
+                            filled = false,
+                            onClick = onDismissQuickTip,
+                        )
+                    }
                 }
             }
         }

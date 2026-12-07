@@ -1,20 +1,5 @@
 package com.elegance.music.ui.screens
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -69,13 +54,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -217,50 +195,31 @@ fun PlayerSheet(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentAlignment = Alignment.Center,
             ) {
-                AnimatedContent(
-                    targetState = showLyrics,
-                    transitionSpec = {
-                        (fadeIn(animationSpec = tween(950, easing = FastOutSlowInEasing)) +
-                            scaleIn(
-                                initialScale = 0.95f,
-                                animationSpec = tween(950, easing = FastOutSlowInEasing),
-                            )) togetherWith
-                            (fadeOut(animationSpec = tween(800, easing = FastOutSlowInEasing)) +
-                                scaleOut(
-                                    targetScale = 1.03f,
-                                    animationSpec = tween(800, easing = FastOutSlowInEasing),
-                                ))
-                    },
-                    label = "artworkOrLyrics",
-                ) { lyricsVisible ->
-                    if (!lyricsVisible) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center,
+                if (!showLyrics) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(0.6.dp, mono.hairline),
+                            color = mono.surfaceElevated,
                         ) {
-                            Surface(
-                                shape = RoundedCornerShape(18.dp),
-                                border = BorderStroke(0.6.dp, mono.hairline),
-                                shadowElevation = 14.dp,
-                                color = mono.surfaceElevated,
-                            ) {
-                                MonochromeArtwork(
-                                    url = song.thumbnail,
-                                    contentDescription = song.title,
-                                    size = 240.dp * scale,
-                                    cornerRadius = 18.dp,
-                                )
-                            }
+                            MonochromeArtwork(
+                                url = song.thumbnail,
+                                contentDescription = song.title,
+                                size = 220.dp * scale,
+                                cornerRadius = 18.dp,
+                            )
                         }
-                    } else {
-                        SyncedLyricsPane(
-                            lyrics = lyrics,
-                            loading = lyricsLoading,
-                            positionMs = playback.positionMs,
-                            isPlaying = playback.isPlaying,
-                            onSeekTo = onSeekTo,
-                        )
                     }
+                } else {
+                    SyncedLyricsPane(
+                        lyrics = lyrics,
+                        loading = lyricsLoading,
+                        positionMs = playback.positionMs,
+                        onSeekTo = onSeekTo,
+                    )
                 }
             }
 
@@ -463,7 +422,6 @@ private fun SyncedLyricsPane(
     lyrics: LyricsDocument?,
     loading: Boolean,
     positionMs: Long,
-    isPlaying: Boolean,
     onSeekTo: (Long) -> Unit,
 ) {
     val mono = LocalMonochrome.current
@@ -493,163 +451,49 @@ private fun SyncedLyricsPane(
         } else {
             -1
         }
-    val showIntroDots =
-        lyrics.isSynced &&
-            lyrics.lines.isNotEmpty() &&
-            positionMs < (lyrics.lines.first().timeMs - 1500L)
 
     LaunchedEffect(activeIndex) {
         if (activeIndex >= 0 && lyrics.isSynced) {
-            listState.animateScrollToItem((activeIndex - 1).coerceAtLeast(0))
+            listState.scrollToItem((activeIndex - 2).coerceAtLeast(0))
         }
     }
 
-    Box(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(mono.inkPrimary.copy(alpha = 0.06f), Color.Transparent),
-                    ),
-                ),
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(top = 20.dp, bottom = 36.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        LazyColumn(
-            state = listState,
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-                    .drawWithContent {
-                        drawContent()
-                        drawRect(
-                            brush =
-                                Brush.verticalGradient(
-                                    0f to Color.Transparent,
-                                    0.10f to Color.Black,
-                                    0.86f to Color.Black,
-                                    1f to Color.Transparent,
-                                ),
-                            blendMode = BlendMode.DstIn,
-                        )
+        itemsIndexed(lyrics.lines, key = { idx, line -> "${idx}_${line.timeMs}" }) { index, line ->
+            val isActive = lyrics.isSynced && index == activeIndex
+            val isPast = lyrics.isSynced && index < activeIndex
+            Text(
+                text = line.text,
+                style = if (isActive) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge,
+                fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
+                color =
+                    when {
+                        !lyrics.isSynced -> mono.inkPrimary
+                        isActive -> mono.inkPrimary
+                        isPast -> mono.inkMuted
+                        else -> mono.inkSecondary.copy(alpha = 0.65f)
                     },
-            contentPadding = PaddingValues(top = 42.dp, bottom = 64.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            if (showIntroDots) {
-                item(key = "intro_pulse") {
-                    LyricsPulseDots(isPlaying = isPlaying)
-                }
-            }
-
-            itemsIndexed(lyrics.lines, key = { idx, line -> "${idx}_${line.timeMs}" }) { index, line ->
-                val isActive = lyrics.isSynced && index == activeIndex
-                val isPast = lyrics.isSynced && index < activeIndex
-                val targetAlpha =
-                    when {
-                        !lyrics.isSynced -> 0.90f
-                        isActive -> 1.0f
-                        isPast -> 0.30f
-                        else -> 0.48f
-                    }
-                val targetScale =
-                    when {
-                        !lyrics.isSynced -> 1.0f
-                        isActive -> 1.08f
-                        else -> 0.97f
-                    }
-
-                val animatedAlpha by animateFloatAsState(
-                    targetValue = targetAlpha,
-                    animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
-                    label = "lyricAlpha",
-                )
-                val animatedScale by animateFloatAsState(
-                    targetValue = targetScale,
-                    animationSpec =
-                        spring(
-                            dampingRatio = 0.85f,
-                            stiffness = Spring.StiffnessMediumLow,
-                        ),
-                    label = "lyricScale",
-                )
-
-                val bgAlpha by animateFloatAsState(
-                    targetValue = if (isActive) 0.08f else 0f,
-                    animationSpec = tween(durationMillis = 420),
-                    label = "lyricBgAlpha",
-                )
-
-                Text(
-                    text = line.text,
-                    style =
-                        if (isActive) MaterialTheme.typography.headlineMedium
-                        else MaterialTheme.typography.titleLarge,
-                    fontWeight = if (isActive) FontWeight.Bold else FontWeight.SemiBold,
-                    color = mono.inkPrimary,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(mono.inkPrimary.copy(alpha = bgAlpha))
-                            .clickable(enabled = lyrics.isSynced) { onSeekTo(line.timeMs) }
-                            .padding(horizontal = 10.dp, vertical = 6.dp)
-                            .graphicsLayer {
-                                alpha = animatedAlpha
-                                scaleX = animatedScale
-                                scaleY = animatedScale
-                                transformOrigin = TransformOrigin(0f, 0.5f)
-                            },
-                )
-            }
-
-            item(key = "lyrics_source") {
-                Text(
-                    text = "Source · ${lyrics.source}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = mono.inkMuted,
-                    modifier = Modifier.padding(top = 10.dp, start = 10.dp),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun LyricsPulseDots(isPlaying: Boolean) {
-    val mono = LocalMonochrome.current
-    val transition = rememberInfiniteTransition(label = "lyricsIntroPulse")
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 3f,
-        animationSpec =
-            infiniteRepeatable(
-                animation = tween(durationMillis = 1500),
-                repeatMode = RepeatMode.Restart,
-            ),
-        label = "pulsePhase",
-    )
-
-    Row(
-        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        repeat(3) { idx ->
-            val distance = kotlin.math.abs(phase - idx.toFloat()).coerceIn(0f, 1f)
-            val dotAlpha = if (isPlaying) 0.35f + (1f - distance) * 0.65f else 0.35f
-            val dotScale = if (isPlaying) 0.85f + (1f - distance) * 0.3f else 0.85f
-            Box(
                 modifier =
                     Modifier
-                        .size(8.dp)
-                        .graphicsLayer {
-                            alpha = dotAlpha
-                            scaleX = dotScale
-                            scaleY = dotScale
-                        }
-                        .clip(CircleShape)
-                        .background(mono.inkPrimary),
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (isActive) mono.surfaceElevated else mono.background)
+                        .clickable(enabled = lyrics.isSynced) { onSeekTo(line.timeMs) }
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+            )
+        }
+
+        item(key = "lyrics_source") {
+            Text(
+                text = "Source · ${lyrics.source}",
+                style = MaterialTheme.typography.labelSmall,
+                color = mono.inkMuted,
+                modifier = Modifier.padding(top = 8.dp, start = 10.dp),
             )
         }
     }

@@ -65,7 +65,7 @@ object AppModule {
         val cacheDir = File(context.filesDir, "media_cache")
         return SimpleCache(
             cacheDir,
-            LeastRecentlyUsedCacheEvictor(512L * 1024L * 1024L),
+            LeastRecentlyUsedCacheEvictor(128L * 1024L * 1024L),
             databaseProvider,
         )
     }
