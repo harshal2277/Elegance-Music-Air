@@ -14,8 +14,8 @@ class AppSettingsTest {
         assertEquals(AudioQuality.AUTO, settings.audioQuality)
         assertFalse(settings.skipSilence)
         assertEquals(1.0f, settings.uiScale, 0.0001f)
-        assertFalse(settings.onboardingCompleted)
-        assertFalse(settings.coachTourCompleted)
+        assertTrue(settings.onboardingCompleted)
+        assertTrue(settings.coachTourCompleted)
         assertEquals("", settings.displayName)
         assertTrue(settings.preferredGenres.isEmpty())
     }

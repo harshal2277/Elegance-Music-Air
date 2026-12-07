@@ -1,37 +1,34 @@
 package com.elegance.music.ui.screens
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -47,12 +44,16 @@ import com.elegance.music.ui.components.HomeLoadingSkeleton
 import com.elegance.music.ui.components.MonochromeArtwork
 import com.elegance.music.ui.components.MonochromePillButton
 import com.elegance.music.ui.components.SectionHeader
+import com.elegance.music.ui.components.formatDuration
 import com.elegance.music.ui.components.rememberBottomBarClearance
 import com.elegance.music.ui.theme.LocalMonochrome
 import com.elegance.music.ui.theme.LocalUiScale
-import com.elegance.music.ui.viewmodels.CategoryShare
 import com.elegance.music.ui.viewmodels.HomeUiState
 
+/**
+ * Single flat vertical LazyColumn Home view for Elegance Air:
+ * zero nested carousels, zero translucent layers, crisp 44dp square thumbnails.
+ */
 @Composable
 fun HomeScreen(
     state: HomeUiState,
@@ -74,31 +75,29 @@ fun HomeScreen(
 ) {
     val mono = LocalMonochrome.current
     val bottomClearance = rememberBottomBarClearance()
+    val scale = LocalUiScale.current.coerceIn(0.9f, 1.2f)
     val greetingName = displayName.trim().ifBlank { session.accountName.trim() }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(top = 10.dp, bottom = bottomClearance),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(top = 8.dp, bottom = bottomClearance),
     ) {
-        item {
+        item(key = "air_header") {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                     Text(
-                        text = if (greetingName.isNotBlank()) "Hey, $greetingName" else "Listen Now",
+                        text = if (greetingName.isNotBlank()) "Elegance Air · $greetingName" else "Elegance Air",
                         style = MaterialTheme.typography.displaySmall,
                         color = mono.inkPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text =
-                            if (session.isLoggedIn) "YouTube Linked · Air Alpha 1"
-                            else "Elegance Air · Alpha 1",
+                        text = if (session.isLoggedIn) "Alpha 1 · YouTube Linked" else "Alpha 1 · Lite",
                         style = MaterialTheme.typography.bodyMedium,
                         color = mono.inkSecondary,
                         maxLines = 1,
@@ -130,50 +129,20 @@ fun HomeScreen(
                     )
                 }
             }
-        }
-
-        if (showQuickTip) {
-            item(key = "air_quick_tip") {
-                Surface(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = mono.surfaceElevated,
-                    border = BorderStroke(0.6.dp, mono.hairline),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = "Quick Tips",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = mono.inkPrimary,
-                            )
-                            Text(
-                                text = "Tap Search below for songs & podcasts, or ↓ on any track for audio-only offline download.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = mono.inkSecondary,
-                            )
-                        }
-                        MonochromePillButton(
-                            text = "Skip",
-                            filled = false,
-                            onClick = onDismissQuickTip,
-                        )
-                    }
-                }
-            }
+            HorizontalDivider(thickness = 0.6.dp, color = mono.hairline)
         }
 
         if (state.chips.isNotEmpty()) {
-            item {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
+            item(key = "air_chips") {
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    items(state.chips, key = { it.title }) { chip ->
+                    state.chips.forEach { chip ->
                         val selected = state.selectedChipTitle == chip.title
                         MonochromePillButton(
                             text = chip.title,
@@ -185,81 +154,8 @@ fun HomeScreen(
             }
         }
 
-        if (state.categoryDistribution.isNotEmpty()) {
-            item(key = "category_distribution") {
-                CategoryDistributionCard(shares = state.categoryDistribution)
-            }
-        }
-
-        if (state.userFavorites.isNotEmpty()) {
-            item(key = "user_favorites") {
-                Column {
-                    SectionHeader(title = "Your Favourites")
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        itemsIndexed(state.userFavorites, key = { idx, s -> "fav_${idx}_${s.id}" }) { idx, song ->
-                            MediaCard(
-                                item = song,
-                                isPlaying = song.id == currentSongId,
-                                onClick = {
-                                    if (onPlayFavorites != null) onPlayFavorites(state.userFavorites, idx)
-                                    else onPlaySong(song)
-                                },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        if (state.genreStarterSections.isNotEmpty()) {
-            item(key = "picked_label") {
-                Text(
-                    text = "PICKED FOR YOU",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = mono.inkSecondary,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
-            }
-            itemsIndexed(state.genreStarterSections, key = { idx, s -> "starter_${idx}_${s.title}" }) { idx, section ->
-                HomeSectionStrip(
-                    section = section,
-                    keyPrefix = "starter_$idx",
-                    currentSongId = currentSongId,
-                    onPlaySong = onPlaySong,
-                    onOpenAlbum = onOpenAlbum,
-                    onOpenPlaylist = onOpenPlaylist,
-                    onOpenArtist = onOpenArtist,
-                )
-            }
-        }
-
-        if (state.chartsSections.isNotEmpty()) {
-            item(key = "charts_label") {
-                Text(
-                    text = "TOP CHARTS",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = mono.inkSecondary,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
-            }
-            itemsIndexed(state.chartsSections, key = { idx, s -> "chart_${idx}_${s.title}" }) { idx, section ->
-                HomeSectionStrip(
-                    section = section,
-                    keyPrefix = "chart_$idx",
-                    currentSongId = currentSongId,
-                    onPlaySong = onPlaySong,
-                    onOpenAlbum = onOpenAlbum,
-                    onOpenPlaylist = onOpenPlaylist,
-                    onOpenArtist = onOpenArtist,
-                )
-            }
-        }
-
         if (state.isLoading && state.sections.isEmpty()) {
-            item(key = "home_skeleton") {
+            item(key = "home_loading") {
                 HomeLoadingSkeleton()
             }
         } else if (state.error != null && state.sections.isEmpty()) {
@@ -282,96 +178,30 @@ fun HomeScreen(
                 }
             }
         } else {
-            itemsIndexed(state.sections, key = { idx, s -> "home_${idx}_${s.title}" }) { idx, section ->
-                HomeSectionStrip(
-                    section = section,
-                    keyPrefix = "home_$idx",
-                    currentSongId = currentSongId,
-                    onPlaySong = onPlaySong,
-                    onOpenAlbum = onOpenAlbum,
-                    onOpenPlaylist = onOpenPlaylist,
-                    onOpenArtist = onOpenArtist,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun CategoryDistributionCard(shares: List<CategoryShare>) {
-    val mono = LocalMonochrome.current
-    val starterOnly = shares.all { it.fromSelectionOnly }
-    Surface(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        shape = RoundedCornerShape(14.dp),
-        color = mono.surfaceElevated,
-        border = BorderStroke(0.6.dp, mono.hairline),
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "TOP CATEGORIES",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = mono.inkSecondary,
-                )
-                Text(
-                    text = if (starterOnly) "Starter taste" else "Listening mix",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = mono.inkMuted,
-                )
-            }
-
-            shares.take(5).forEach { share ->
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = share.name,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = mono.inkPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f).padding(end = 8.dp),
-                        )
-                        val statText =
-                            if (!share.fromSelectionOnly && share.listenedMinutes > 0) {
-                                "${share.percent}% · ${share.listenedMinutes}m"
-                            } else {
-                                "${share.percent}%"
+            state.sections.forEachIndexed { sIdx, section ->
+                item(key = "header_${sIdx}_${section.title}") {
+                    SectionHeader(
+                        title = section.title,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+                itemsIndexed(
+                    items = section.items,
+                    key = { iIdx, item -> "row_${sIdx}_${iIdx}_${item.id}" },
+                ) { _, item ->
+                    AirHomeItemRow(
+                        item = item,
+                        isPlaying = item is SongItem && item.id == currentSongId,
+                        scale = scale,
+                        onClick = {
+                            when (item) {
+                                is SongItem -> onPlaySong(item)
+                                is AlbumItem -> onOpenAlbum(item.browseId)
+                                is PlaylistItem -> onOpenPlaylist(item.id)
+                                is ArtistItem -> onOpenArtist(item.id)
                             }
-                        Text(
-                            text = statText,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = mono.inkSecondary,
-                        )
-                    }
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .height(4.dp)
-                                .clip(CircleShape)
-                                .background(mono.hairline),
-                    ) {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth((share.percent / 100f).coerceIn(0.04f, 1f))
-                                    .height(4.dp)
-                                    .clip(CircleShape)
-                                    .background(mono.inkPrimary),
-                        )
-                    }
+                        },
+                    )
                 }
             }
         }
@@ -379,97 +209,73 @@ private fun CategoryDistributionCard(shares: List<CategoryShare>) {
 }
 
 @Composable
-private fun HomeSectionStrip(
-    section: HomePage.Section,
-    keyPrefix: String,
-    currentSongId: String?,
-    onPlaySong: (SongItem) -> Unit,
-    onOpenAlbum: (String) -> Unit,
-    onOpenPlaylist: (String) -> Unit,
-    onOpenArtist: (String) -> Unit,
-) {
-    Column {
-        SectionHeader(title = section.title)
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            itemsIndexed(section.items, key = { idx, item -> "${keyPrefix}_${idx}_${item.id}" }) { _, item ->
-                MediaCard(
-                    item = item,
-                    isPlaying = item is SongItem && item.id == currentSongId,
-                    onClick = {
-                        when (item) {
-                            is SongItem -> onPlaySong(item)
-                            is AlbumItem -> onOpenAlbum(item.browseId)
-                            is PlaylistItem -> onOpenPlaylist(item.id)
-                            is ArtistItem -> onOpenArtist(item.id)
-                        }
-                    },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MediaCard(
+private fun AirHomeItemRow(
     item: YTItem,
     isPlaying: Boolean,
+    scale: Float,
     onClick: () -> Unit,
 ) {
     val mono = LocalMonochrome.current
-    val cardScale = LocalUiScale.current.coerceIn(0.92f, 1.2f)
-    val cardWidth = 116.dp * cardScale
-    val artSize = 112.dp * cardScale
     val subtitle =
         when (item) {
-            is SongItem -> item.artists.joinToString(", ") { it.name }
-            is AlbumItem -> item.artists?.joinToString(", ") { it.name } ?: "Album"
+            is SongItem -> {
+                val artist = item.artists.joinToString(", ") { it.name }.ifBlank { "YouTube Music" }
+                val dur = item.duration?.let { " · ${formatDuration(it * 1000L)}" }.orEmpty()
+                "$artist$dur"
+            }
+            is AlbumItem -> item.artists?.joinToString(", ") { it.name }?.ifBlank { "Album" } ?: "Album"
             is PlaylistItem -> item.author?.name ?: "Playlist"
             is ArtistItem -> "Artist"
         }
 
-    Column(
-        modifier =
-            Modifier
-                .width(cardWidth)
-                .clip(RoundedCornerShape(12.dp))
-                .clickable(onClick = onClick)
-                .padding(2.dp),
-    ) {
-        Surface(
-            shape = if (item is ArtistItem) CircleShape else RoundedCornerShape(12.dp),
-            border =
-                BorderStroke(
-                    width = if (isPlaying) 1.2.dp else 0.6.dp,
-                    color = if (isPlaying) mono.inkPrimary else mono.hairline,
-                ),
-            color = mono.surfaceElevated,
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onClick)
+                    .padding(horizontal = 16.dp, vertical = 7.dp * scale),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             MonochromeArtwork(
                 url = item.thumbnail,
                 contentDescription = item.title,
-                size = artSize,
-                cornerRadius = if (item is ArtistItem) artSize / 2 else 12.dp,
+                size = 44.dp * scale,
+                cornerRadius = 3.dp,
             )
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = if (isPlaying) FontWeight.Bold else FontWeight.Medium,
+                    color = mono.inkPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = mono.inkSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (item !is SongItem) {
+                Icon(
+                    imageVector = Icons.Rounded.ChevronRight,
+                    contentDescription = null,
+                    tint = mono.inkMuted,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = item.title,
-            style = MaterialTheme.typography.titleMedium,
-            color = mono.inkPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        HorizontalDivider(
+            thickness = 0.5.dp,
+            color = mono.hairline,
+            modifier = Modifier.padding(start = 72.dp),
         )
-        if (subtitle.isNotBlank()) {
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = mono.inkSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
     }
 }

@@ -59,14 +59,18 @@ class PlayerViewModel @Inject constructor(
                 .map { it.currentSong }
                 .distinctUntilChanged { old, new -> old?.id == new?.id }
                 .collect { song ->
-                    if (song == null) {
+                    if (song == null || loadedLyricsForId != song.id) {
                         _lyrics.value = null
                         loadedLyricsForId = null
-                    } else if (loadedLyricsForId != song.id) {
-                        loadLyrics(song)
                     }
                 }
         }
+    }
+
+    fun ensureLyricsLoaded() {
+        val song = playbackState.value.currentSong ?: return
+        if (loadedLyricsForId == song.id && _lyrics.value != null) return
+        loadLyrics(song)
     }
 
     fun loadLyrics(song: SongItem) {

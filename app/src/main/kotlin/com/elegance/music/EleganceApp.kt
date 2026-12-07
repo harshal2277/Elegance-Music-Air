@@ -17,7 +17,6 @@ import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -37,7 +36,6 @@ class EleganceApp : Application(), SingletonImageLoader.Factory {
         }
 
         appScope.launch {
-            var firstEmission = true
             userPreferences.sessionFlow
                 .distinctUntilChanged()
                 .collect { session ->
@@ -48,12 +46,6 @@ class EleganceApp : Application(), SingletonImageLoader.Factory {
                             ?: YouTube.visitorData().getOrNull()?.also { fetched ->
                                 userPreferences.updateVisitorData(fetched)
                             }
-                    if (firstEmission) {
-                        firstEmission = false
-                        // Defer cipher/QuickJS prewarm until initial UI settles on low-end CPUs
-                        delay(3_500L)
-                    }
-                    streamResolver.onSessionChanged()
                 }
         }
     }

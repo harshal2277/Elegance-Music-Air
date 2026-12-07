@@ -92,123 +92,18 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        var settingsReady = false
-        splash.setKeepOnScreenCondition { !settingsReady }
+        splash.setKeepOnScreenCondition { false }
 
         setContent {
             val settingsVm: SettingsViewModel = hiltViewModel()
-            val settingsState by settingsVm.settingsState.collectAsState()
+            val settings by settingsVm.settings.collectAsState()
             val session by settingsVm.session.collectAsState()
 
-            LaunchedEffect(settingsState) {
-                if (settingsState != null) {
-                    settingsReady = true
-                }
-            }
-
-            val currentSettings = settingsState
-            val rootPhase =
-                when {
-                    currentSettings == null -> 0
-                    !currentSettings.onboardingCompleted -> 1
-                    else -> 2
-                }
-
-            var draftTheme by remember(rootPhase) {
-                mutableStateOf(
-                    when (currentSettings?.themeMode) {
-                        ThemeMode.CRISP_WHITE -> ThemeMode.CRISP_WHITE
-                        else -> ThemeMode.PURE_BLACK
-                    },
-                )
-            }
-            var draftUiScale by remember(rootPhase) {
-                mutableFloatStateOf(currentSettings?.uiScale ?: 1.0f)
-            }
-            var draftName by remember(rootPhase) {
-                mutableStateOf(
-                    currentSettings?.displayName?.ifBlank { session.accountName }.orEmpty(),
-                )
-            }
-            var draftGenres by remember(rootPhase) {
-                mutableStateOf(currentSettings?.preferredGenres ?: emptySet())
-            }
-            var showOnboardingLogin by remember(rootPhase) { mutableStateOf(false) }
-
-            LaunchedEffect(session.accountName) {
-                if (draftName.isBlank() && session.accountName.isNotBlank()) {
-                    draftName = session.accountName
-                }
-            }
-
-            when (rootPhase) {
-                0 -> {
-                    Box(modifier = Modifier.fillMaxSize().background(Color.Black))
-                }
-
-                1 -> {
-                    EleganceTheme(themeMode = draftTheme, uiScale = draftUiScale) {
-                        val mono = LocalMonochrome.current
-                        if (showOnboardingLogin) {
-                            BackHandler { showOnboardingLogin = false }
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .fillMaxSize()
-                                        .background(mono.background)
-                                        .statusBarsPadding(),
-                            ) {
-                                LoginScreen(
-                                    session = session,
-                                    onAuthenticated = { newSession ->
-                                        settingsVm.saveSession(newSession)
-                                        if (draftName.isBlank() && newSession.accountName.isNotBlank()) {
-                                            draftName = newSession.accountName
-                                        }
-                                        showOnboardingLogin = false
-                                    },
-                                    onSignOut = settingsVm::signOut,
-                                    onBack = { showOnboardingLogin = false },
-                                )
-                            }
-                        } else {
-                            OnboardingScreen(
-                                session = session,
-                                displayName = draftName,
-                                preferredGenres = draftGenres,
-                                selectedTheme = draftTheme,
-                                selectedUiScale = draftUiScale,
-                                onDisplayNameChange = { draftName = it },
-                                onToggleGenre = { genre ->
-                                    draftGenres =
-                                        if (genre in draftGenres) draftGenres - genre
-                                        else draftGenres + genre
-                                },
-                                onSelectTheme = { draftTheme = it },
-                                onChangeUiScale = { draftUiScale = it },
-                                onOpenGoogleSignIn = { showOnboardingLogin = true },
-                                onComplete = {
-                                    settingsVm.completeOnboarding(
-                                        themeMode = draftTheme,
-                                        uiScale = draftUiScale,
-                                        displayName = draftName.trim(),
-                                        preferredGenres = draftGenres,
-                                    )
-                                },
-                            )
-                        }
-                    }
-                }
-
-                else -> {
-                    val activeSettings = currentSettings ?: return@setContent
-                    EleganceTheme(
-                        themeMode = activeSettings.themeMode,
-                        uiScale = activeSettings.uiScale,
-                    ) {
-                        EleganceRootScreen(settingsVm = settingsVm, settings = activeSettings)
-                    }
-                }
+            EleganceTheme(
+                themeMode = settings.themeMode,
+                uiScale = settings.uiScale,
+            ) {
+                EleganceRootScreen(settingsVm = settingsVm, settings = settings, session = session)
             }
         }
     }
@@ -218,6 +113,7 @@ class MainActivity : ComponentActivity() {
 private fun EleganceRootScreen(
     settingsVm: SettingsViewModel,
     settings: AppSettings,
+    session: com.elegance.music.data.preferences.UserSession,
 ) {
     val mono = LocalMonochrome.current
     val navController = rememberNavController()
@@ -512,9 +408,8 @@ private fun EleganceRootScreen(
                         Modifier
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
-                            .navigationBarsPadding()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                            .background(mono.surface)
+                            .navigationBarsPadding(),
                 ) {
                     BottomMusicDock(
                         playback = playback,
@@ -555,6 +450,7 @@ private fun EleganceRootScreen(
                     lyrics = lyrics,
                     lyricsLoading = lyricsLoading,
                     onClose = { showPlayerSheet = false },
+                    onRequestLyrics = playerVm::ensureLyricsLoaded,
                     onTogglePlayPause = { playerVm.playbackController.togglePlayPause() },
                     onSeekTo = { playerVm.playbackController.seekTo(it) },
                     onSkipNext = { playerVm.playbackController.skipNext() },

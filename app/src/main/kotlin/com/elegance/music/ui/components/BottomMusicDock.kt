@@ -56,7 +56,7 @@ fun BottomMusicDock(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(0.dp),
         color = mono.surfaceElevated,
         border = BorderStroke(0.6.dp, mono.hairline),
     ) {
@@ -93,7 +93,7 @@ fun BottomMusicDock(
                         url = song.thumbnail,
                         contentDescription = song.title,
                         size = 36.dp * scale,
-                        cornerRadius = 8.dp,
+                        cornerRadius = 3.dp,
                     )
                     Spacer(Modifier.width(9.dp))
                     Column(modifier = Modifier.weight(1f)) {

@@ -1,32 +1,31 @@
 # Elegance Air (Alpha 1)
 
-An ultra-lightweight, zero-bloat monochrome black-and-white Android music client (Kotlin + Jetpack Compose) tuned for low-end 2018-era hardware (Samsung Galaxy J6 baseline, 2–3 GB RAM, 32-bit `armeabi-v7a` / `arm64-v8a`), built using [Echo Music](https://github.com/EchoMusicApp/Echo-Music) as architectural reference.
+An ultra-lightweight, zero-lag Android music client (`com.elegance.music.air`, Kotlin + Jetpack Compose) built specifically for low-end 7-year-old hardware (Samsung Galaxy J6 baseline, 2–3 GB RAM, `armeabi-v7a` / `arm64-v8a`).
 
-## Key Features & Low-End Optimizations
-- **Built for Low-End Hardware (`Elegance Air · Alpha 1`):**
-  - Zero infinite GPU shimmers, zero `Offscreen` Canvas overlays, zero drop shadows, and zero heavy route/player transition animations.
-  - Artwork URLs capped (`w180` lists / `w400` player) with `RGB_565` decoding, `10%` Coil RAM cache, and `48 MB` disk cache.
-  - Lean `ExoPlayer` `DefaultLoadControl` (`15s/30s/1.5s` audio buffers), `128 MB` media cache, `800ms` UI ticker, deferred QuickJS prewarm, and sequential Home/Charts fetching.
-  - `armeabi-v7a` + `arm64-v8a` ABI packaging (`extractNativeLibs = true`, V1+V2+V3 signed Release APK).
-- **No Google Cloud YouTube API Key or Paid Subscription Required:** Uses YouTube Music's InnerTube endpoints (`:innertube`), `InnerTubeX` cipher/client resolver, `NewPipeExtractor` fallback, and an embedded BotGuard WebView PoToken generator.
-- **Fast 3-Step Setup + Flat Home Quick Tips (`OnboardingScreen.kt`, `HomeScreen.kt`):**
-  1. **Get Started (Skippable):** Enter your name or optionally sign in with Google/YouTube (`LoginScreen.kt` + `SAPISIDHASH`).
-  2. **Music Taste & Category Distribution:** Pick starter genres and view your category-wise listening breakdown (`HomeViewModel.kt`, `CategoryDistribution`), **Top Charts** (`FEmusic_charts`), and **Your Favourites** from listening time (`Room v3`).
-  3. **Customise Your App:** Choose **Pure Black** or **Crisp White** mode and live UI & Font Scale (`0.85x–1.35x`).
-- **Apple-Style Lyrics (`PlayerSheet.kt`):** High-contrast active lyric highlighting with dimmed surrounding lines, tap-to-seek, and automatic 10-second switch from artwork while playing.
-- **Always-Visible Apple Bottom Bar & Smooth Loading (`AppleBottomBar.kt`):** Persistent bottom tabs (`Home`, `Library`, `Playlists`) paired with a detached `Search` button, pure-Compose shimmer skeletons (`HomeLoadingSkeleton`, `TrackListSkeleton`), and high-resolution artwork upscaling (`highResArtworkUrl`) for crisp full-screen viewing.
-- **Bottom Music Dock & Enhanced Playlists (`BottomMusicDock.kt`, `BottomPlaylistSheet.kt`):** Persistent mini-player above the bottom bar, Queue/Playlists/Downloads sheet with `48.dp` thumbnails, inline Play-All actions, and `Local` / `YouTube` badges.
-- **Audio-Only Offline Downloads (`DownloadRepository.kt`, `MusicService.kt`):** Downloads audio-only streams (`M4A Audio` / `Opus Audio` — never heavy full MP4 video files) with format + MB badges and automatic offline playback.
-- **Media3 Playback & Synced Lyrics:** Background ExoPlayer service (`MusicService.kt`) with caching, skip silence, and synced lyrics via LRCLIB + YouTube Music fallback (`LyricsRepository.kt`).
+> **Looking for the full-featured flagship app?**  
+> See **[Elegance Music (Main — Alpha v1.3.0)](https://github.com/harshal2277/Elegance-Music)** for the Apple-inspired glass UI, onboarding tour, Top Charts, category favorites, and animated synced lyrics.
+>
+> **Elegance Air** is a separate, stripped-down companion edition that installs **side-by-side** with the main Elegance app (`com.elegance.music.air` vs `com.elegance.music`).
+
+## What Is Stripped Down in Elegance Air
+- **Distinct Matte Charcoal & Paper Aesthetic:** Opaque matte charcoal (`#121417`) / bone-paper (`#F4F4F0`) palette, squared `3dp`–`4dp` corners, flat edge-to-edge 3-tab bottom bar (`Home` | `Search` | `Library`), and an inverted light launcher icon — zero glass alpha refraction, zero floating capsules, zero drop shadows, and zero offscreen layer compositing.
+- **Zero Startup Friction:** Opens directly into the Home feed with no splash delay, no onboarding wizard, and no quick-tip overlay.
+- **Flat, Animation-Free Layout:** Single flat vertical feed (no nested horizontal carousels, no GPU shimmers, no charts or genre category strips) while keeping crisp square song/album thumbnails (`w180` in lists, `w400` in player, `RGB_565` decode, `FilterQuality.Low`).
+- **Lean Runtime Footprint:**
+  - `10%` Coil RAM cache + `48 MB` disk cache + `128 MB` ExoPlayer `SimpleCache`.
+  - Tight `DefaultLoadControl` audio buffers (`15s`–`30s`) and no automatic QuickJS startup prewarm.
+  - On-demand lyrics only (`Tap Lyrics` in the player; zero automatic LRCLIB requests or background SQLite listening-tracker writes).
+- **Audio-Only Offline Downloads:** Saves compact `M4A` / `Opus` audio streams directly to disk alongside built-in queue and playlist playback.
 
 ## Setup & Build Requirements
 1. Install **Android Studio** (or **JDK 21** + **Android SDK** with platform API 37).
 2. Copy `local.properties.template` to `local.properties` and set `sdk.dir` to your Android SDK path.
-3. Open the folder in **Android Studio** or run `./gradlew assembleRelease` / `./gradlew assembleDebug` (`gradlew.bat` on Windows) using the included Gradle 9.8.2 wrapper.
+3. Run `./gradlew assembleRelease` (`.\gradlew.bat assembleRelease` on Windows) using the included Gradle 9.8.2 wrapper.
 
 ## Architecture & Credits
-Inspired by and referencing open-source GPL-3.0 projects:
+Built using open-source GPL-3.0 projects as architectural references:
+- **[Elegance Music (Main)](https://github.com/harshal2277/Elegance-Music)** — Full-featured primary Edition.
 - **[Echo Music](https://github.com/EchoMusicApp/Echo-Music)** — InnerTube architecture, WebView login flow, PoToken & client header patterns.
 - **[InnerTubeX](https://github.com/MetrolistGroup/innertubex)** — Live client catalog & cipher deobfuscation.
 - **[NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor)** — Fallback stream extraction & JS signature deobfuscation.
-- **[LRCLIB](https://lrclib.net)** — Synchronized lyrics API.
+- **[LRCLIB](https://lrclib.net)** — Synchronized lyrics API (on-demand in Air).

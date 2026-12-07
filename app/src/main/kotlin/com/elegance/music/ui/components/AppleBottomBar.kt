@@ -1,29 +1,26 @@
 package com.elegance.music.ui.components
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -41,8 +38,8 @@ object AppRoute {
 }
 
 /**
- * Always-visible Apple Music / iOS style floating bottom tab capsule paired beside a
- * prominent detached Search orb so navigation and search are never hidden.
+ * Flat opaque edge-to-edge Air bottom bar with squared tabs and active top rule
+ * (zero floating capsules, zero alpha transparency, zero shadows).
  */
 @Composable
 fun AppleBottomBar(
@@ -56,75 +53,45 @@ fun AppleBottomBar(
 ) {
     val mono = LocalMonochrome.current
     val scale = LocalUiScale.current.coerceIn(0.88f, 1.18f)
-    val searchSelected = currentRoute == AppRoute.SEARCH
 
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        modifier = modifier.fillMaxWidth().background(mono.surface),
     ) {
-        Surface(
-            modifier = Modifier.weight(1f),
-            shape = CircleShape,
-            color = mono.surfaceElevated,
-            border = BorderStroke(0.6.dp, mono.hairline),
+        HorizontalDivider(thickness = 0.8.dp, color = mono.hairline)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                AppleTabItem(
-                    label = "Home",
-                    icon = Icons.Rounded.Home,
-                    selected = !playlistsActive && currentRoute == AppRoute.HOME,
-                    scale = scale,
-                    onClick = onSelectHome,
-                    modifier = Modifier.weight(1f),
-                )
-                AppleTabItem(
-                    label = "Library",
-                    icon = Icons.Rounded.LibraryMusic,
-                    selected = !playlistsActive && currentRoute == AppRoute.LIBRARY,
-                    scale = scale,
-                    onClick = onSelectLibrary,
-                    modifier = Modifier.weight(1f),
-                )
-                AppleTabItem(
-                    label = "Playlists",
-                    icon = Icons.AutoMirrored.Rounded.QueueMusic,
-                    selected = playlistsActive || currentRoute == AppRoute.PLAYLISTS,
-                    scale = scale,
-                    onClick = onOpenPlaylists,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-
-        Surface(
-            modifier =
-                Modifier
-                    .size(52.dp * scale)
-                    .clip(CircleShape)
-                    .clickable(onClick = onOpenSearch),
-            shape = CircleShape,
-            color = if (searchSelected) mono.accentBg else mono.surfaceElevated,
-            border = if (searchSelected) null else BorderStroke(0.6.dp, mono.hairline),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Rounded.Search,
-                    contentDescription = "Search",
-                    tint = if (searchSelected) mono.accentFg else mono.inkPrimary,
-                    modifier = Modifier.size(21.dp * scale),
-                )
-            }
+            AirTabItem(
+                label = "Home",
+                icon = Icons.Rounded.Home,
+                selected = !playlistsActive && currentRoute == AppRoute.HOME,
+                scale = scale,
+                onClick = onSelectHome,
+                modifier = Modifier.weight(1f),
+            )
+            AirTabItem(
+                label = "Search",
+                icon = Icons.Rounded.Search,
+                selected = !playlistsActive && currentRoute == AppRoute.SEARCH,
+                scale = scale,
+                onClick = onOpenSearch,
+                modifier = Modifier.weight(1f),
+            )
+            AirTabItem(
+                label = "Library",
+                icon = Icons.Rounded.LibraryMusic,
+                selected = playlistsActive || currentRoute == AppRoute.LIBRARY || currentRoute == AppRoute.PLAYLISTS,
+                scale = scale,
+                onClick = onSelectLibrary,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }
 
 @Composable
-private fun AppleTabItem(
+private fun AirTabItem(
     label: String,
     icon: ImageVector,
     selected: Boolean,
@@ -133,27 +100,36 @@ private fun AppleTabItem(
     modifier: Modifier = Modifier,
 ) {
     val mono = LocalMonochrome.current
-    Surface(
-        modifier = modifier.clip(CircleShape).clickable(onClick = onClick),
-        shape = CircleShape,
-        color = if (selected) mono.accentBg else Color.Transparent,
+    Column(
+        modifier =
+            modifier
+                .clickable(onClick = onClick)
+                .background(if (selected) mono.surfaceElevated else mono.surface),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .background(if (selected) mono.inkPrimary else mono.surface),
+        )
         Column(
-            modifier = Modifier.padding(vertical = 6.dp * scale, horizontal = 4.dp),
+            modifier = Modifier.padding(vertical = 7.dp * scale, horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = if (selected) mono.accentFg else mono.inkPrimary,
+                tint = if (selected) mono.inkPrimary else mono.inkSecondary,
                 modifier = Modifier.size(18.dp * scale),
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                color = if (selected) mono.accentFg else mono.inkPrimary,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = if (selected) mono.inkPrimary else mono.inkSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

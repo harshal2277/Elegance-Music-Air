@@ -39,31 +39,31 @@ data class MonochromePalette(
 private val PureDarkPalette =
     MonochromePalette(
         isDark = true,
-        background = Color(0xFF000000),
-        surface = Color(0xFF090909),
-        surfaceElevated = Color(0xFF111111),
-        surfaceGlass = Color(0xEB111111),
-        inkPrimary = Color(0xFFFFFFFF),
-        inkSecondary = Color(0xFFA0A0A4),
-        inkMuted = Color(0xFF606064),
-        hairline = Color(0xFF222222),
-        accentBg = Color(0xFFFFFFFF),
-        accentFg = Color(0xFF000000),
+        background = Color(0xFF121417),
+        surface = Color(0xFF191C21),
+        surfaceElevated = Color(0xFF20242B),
+        surfaceGlass = Color(0xFF20242B),
+        inkPrimary = Color(0xFFF4F4F0),
+        inkSecondary = Color(0xFF9198A6),
+        inkMuted = Color(0xFF636A75),
+        hairline = Color(0xFF2B3038),
+        accentBg = Color(0xFFF4F4F0),
+        accentFg = Color(0xFF121417),
     )
 
 private val CrispLightPalette =
     MonochromePalette(
         isDark = false,
-        background = Color(0xFFFFFFFF),
-        surface = Color(0xFFFAFAFA),
-        surfaceElevated = Color(0xFFF3F3F4),
-        surfaceGlass = Color(0xF0F5F5F6),
-        inkPrimary = Color(0xFF000000),
-        inkSecondary = Color(0xFF666668),
-        inkMuted = Color(0xFF9E9EA2),
-        hairline = Color(0xFFE4E4E6),
-        accentBg = Color(0xFF000000),
-        accentFg = Color(0xFFFFFFFF),
+        background = Color(0xFFF4F4F0),
+        surface = Color(0xFFEBEBE5),
+        surfaceElevated = Color(0xFFE2E2DA),
+        surfaceGlass = Color(0xFFE2E2DA),
+        inkPrimary = Color(0xFF121417),
+        inkSecondary = Color(0xFF5D626B),
+        inkMuted = Color(0xFF8C9199),
+        hairline = Color(0xFFD2D2C8),
+        accentBg = Color(0xFF121417),
+        accentFg = Color(0xFFF4F4F0),
     )
 
 val LocalMonochrome = staticCompositionLocalOf { PureDarkPalette }
@@ -179,10 +179,10 @@ private fun scaledTypography(scale: Float): Typography =
 
 private val EleganceShapes =
     Shapes(
-        small = RoundedCornerShape(8.dp),
-        medium = RoundedCornerShape(12.dp),
-        large = RoundedCornerShape(16.dp),
-        extraLarge = RoundedCornerShape(22.dp),
+        small = RoundedCornerShape(3.dp),
+        medium = RoundedCornerShape(4.dp),
+        large = RoundedCornerShape(6.dp),
+        extraLarge = RoundedCornerShape(8.dp),
     )
 
 @Composable

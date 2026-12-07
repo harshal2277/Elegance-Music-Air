@@ -47,8 +47,8 @@ data class AppSettings(
     val audioQuality: AudioQuality = AudioQuality.AUTO,
     val skipSilence: Boolean = false,
     val uiScale: Float = DEFAULT_UI_SCALE,
-    val onboardingCompleted: Boolean = false,
-    val coachTourCompleted: Boolean = false,
+    val onboardingCompleted: Boolean = true,
+    val coachTourCompleted: Boolean = true,
     val displayName: String = "",
     val preferredGenres: Set<String> = emptySet(),
 ) {
@@ -111,8 +111,8 @@ class UserPreferences @Inject constructor(
                     .getOrDefault(AudioQuality.AUTO),
                 skipSilence = prefs[Keys.SKIP_SILENCE] ?: false,
                 uiScale = AppSettings.clampUiScale(prefs[Keys.UI_SCALE] ?: AppSettings.DEFAULT_UI_SCALE),
-                onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
-                coachTourCompleted = prefs[Keys.COACH_TOUR_COMPLETED] ?: false,
+                onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: true,
+                coachTourCompleted = prefs[Keys.COACH_TOUR_COMPLETED] ?: true,
                 displayName = prefs[Keys.DISPLAY_NAME].orEmpty(),
                 preferredGenres = prefs[Keys.PREFERRED_GENRES].orEmpty(),
             )

@@ -67,7 +67,6 @@ import com.elegance.music.ui.components.MonochromeArtwork
 import com.elegance.music.ui.components.formatDuration
 import com.elegance.music.ui.theme.LocalMonochrome
 import com.elegance.music.ui.theme.LocalUiScale
-import kotlinx.coroutines.delay
 
 @Composable
 fun PlayerSheet(
@@ -77,6 +76,7 @@ fun PlayerSheet(
     lyrics: LyricsDocument?,
     lyricsLoading: Boolean,
     onClose: () -> Unit,
+    onRequestLyrics: () -> Unit = {},
     onTogglePlayPause: () -> Unit,
     onSeekTo: (Long) -> Unit,
     onSkipNext: () -> Unit,
@@ -91,28 +91,7 @@ fun PlayerSheet(
     val mono = LocalMonochrome.current
     val scale = LocalUiScale.current.coerceIn(0.88f, 1.1f)
     val song = playback.currentSong ?: return
-    var showLyrics by remember { mutableStateOf(false) }
-    var manualArtworkForSongId by remember { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(song.id) {
-        if (manualArtworkForSongId != null && manualArtworkForSongId != song.id) {
-            manualArtworkForSongId = null
-        }
-    }
-
-    LaunchedEffect(song.id, showLyrics, playback.isPlaying, lyricsLoading, lyrics) {
-        if (
-            !showLyrics &&
-            playback.isPlaying &&
-            !lyricsLoading &&
-            lyrics != null &&
-            lyrics.lines.isNotEmpty() &&
-            manualArtworkForSongId != song.id
-        ) {
-            delay(10_000L)
-            showLyrics = true
-        }
-    }
+    var showLyrics by remember(song.id) { mutableStateOf(false) }
 
     var isScrubbing by remember { mutableStateOf(false) }
     var scrubProgress by remember { mutableFloatStateOf(0f) }
@@ -170,13 +149,13 @@ fun PlayerSheet(
                 Surface(
                     modifier =
                         Modifier
-                            .clip(CircleShape)
+                            .clip(RoundedCornerShape(4.dp))
                             .clickable {
                                 val nextState = !showLyrics
-                                manualArtworkForSongId = if (!nextState) song.id else null
+                                if (nextState) onRequestLyrics()
                                 showLyrics = nextState
                             },
-                    shape = CircleShape,
+                    shape = RoundedCornerShape(4.dp),
                     color = if (showLyrics) mono.accentBg else mono.surfaceElevated,
                     border = if (showLyrics) null else BorderStroke(0.6.dp, mono.hairline),
                 ) {
@@ -201,15 +180,15 @@ fun PlayerSheet(
                         contentAlignment = Alignment.Center,
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(18.dp),
+                            shape = RoundedCornerShape(4.dp),
                             border = BorderStroke(0.6.dp, mono.hairline),
                             color = mono.surfaceElevated,
                         ) {
                             MonochromeArtwork(
                                 url = song.thumbnail,
                                 contentDescription = song.title,
-                                size = 220.dp * scale,
-                                cornerRadius = 18.dp,
+                                size = 200.dp * scale,
+                                cornerRadius = 4.dp,
                             )
                         }
                     }

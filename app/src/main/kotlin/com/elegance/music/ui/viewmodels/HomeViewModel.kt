@@ -67,32 +67,6 @@ class HomeViewModel @Inject constructor(
         refresh()
 
         viewModelScope.launch {
-            musicRepository.observeFavoriteSongs(limit = 20).collect { entities ->
-                _state.update { it.copy(userFavorites = entities.map { entity -> entity.toSongItem() }) }
-            }
-        }
-
-        viewModelScope.launch {
-            combine(
-                musicRepository.observeCategoryStats(),
-                userPreferences.settingsFlow.map { it.preferredGenres }.distinctUntilChanged(),
-            ) { stats, genres ->
-                computeCategoryDistribution(stats = stats, preferredGenres = genres)
-            }.collect { distribution ->
-                _state.update { it.copy(categoryDistribution = distribution) }
-            }
-        }
-
-        viewModelScope.launch {
-            userPreferences.settingsFlow
-                .map { it.preferredGenres }
-                .distinctUntilChanged()
-                .collect { genres ->
-                    loadGenreStarterSections(genres)
-                }
-        }
-
-        viewModelScope.launch {
             userPreferences.sessionFlow
                 .map { it.isLoggedIn }
                 .distinctUntilChanged()
@@ -128,8 +102,6 @@ class HomeViewModel @Inject constructor(
                             error = null,
                         )
                     }
-                    // Load Top Charts sequentially after initial Home feed renders cleanly
-                    loadCharts()
                 }
                 .onFailure { err ->
                     _state.update {

@@ -77,7 +77,7 @@ import kotlin.math.roundToInt
 fun rememberBottomBarClearance(): Dp {
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val scale = LocalUiScale.current.coerceIn(1.0f, 1.25f)
-    return navBottom + (136.dp * scale)
+    return navBottom + (110.dp * scale)
 }
 
 @Composable
@@ -91,8 +91,8 @@ fun CircularHeaderIconButton(
     val mono = LocalMonochrome.current
     val scale = LocalUiScale.current.coerceIn(0.9f, 1.18f)
     Surface(
-        modifier = modifier.size(32.dp * scale).clip(CircleShape).clickable(onClick = onClick),
-        shape = CircleShape,
+        modifier = modifier.size(32.dp * scale).clip(RoundedCornerShape(4.dp)).clickable(onClick = onClick),
+        shape = RoundedCornerShape(4.dp),
         color = if (highlighted) mono.accentBg else mono.surfaceElevated,
         border = if (highlighted) null else BorderStroke(0.6.dp, mono.hairline),
     ) {
@@ -213,7 +213,7 @@ fun MonochromeArtwork(
     url: String?,
     contentDescription: String?,
     size: Dp,
-    cornerRadius: Dp = 8.dp,
+    cornerRadius: Dp = 4.dp,
     modifier: Modifier = Modifier,
 ) {
     val mono = LocalMonochrome.current
@@ -296,23 +296,23 @@ fun SongListRow(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(4.dp),
         color = if (isPlaying) mono.surfaceElevated else mono.background,
-        border = if (isPlaying) BorderStroke(0.6.dp, mono.inkPrimary.copy(alpha = 0.25f)) else null,
+        border = if (isPlaying) BorderStroke(0.6.dp, mono.inkPrimary.copy(alpha = 0.45f)) else null,
     ) {
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onClick)
-                    .padding(horizontal = 10.dp, vertical = 6.dp * scale),
+                    .padding(horizontal = 12.dp, vertical = 6.dp * scale),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             MonochromeArtwork(
                 url = song.thumbnail,
                 contentDescription = song.title,
-                size = 40.dp * scale,
-                cornerRadius = 8.dp,
+                size = 44.dp * scale,
+                cornerRadius = 3.dp,
             )
             Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -450,8 +450,8 @@ fun MonochromePillButton(
     val mono = LocalMonochrome.current
     val scale = LocalUiScale.current.coerceIn(0.9f, 1.15f)
     Surface(
-        modifier = modifier.clip(CircleShape).clickable(onClick = onClick),
-        shape = CircleShape,
+        modifier = modifier.clip(RoundedCornerShape(4.dp)).clickable(onClick = onClick),
+        shape = RoundedCornerShape(4.dp),
         color = if (filled) mono.accentBg else mono.surfaceElevated,
         border = if (filled) null else BorderStroke(0.6.dp, mono.hairline),
     ) {
@@ -623,33 +623,16 @@ fun ShimmerBox(
 
 @Composable
 fun HomeLoadingSkeleton(modifier: Modifier = Modifier) {
-    val cardScale = LocalUiScale.current.coerceIn(0.92f, 1.2f)
-    val artSize = 112.dp * cardScale
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    val mono = LocalMonochrome.current
+    Box(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 28.dp),
+        contentAlignment = Alignment.CenterStart,
     ) {
-        repeat(2) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ShimmerBox(
-                    modifier = Modifier.padding(horizontal = 16.dp).width(140.dp).height(16.dp),
-                    cornerRadius = 6.dp,
-                )
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    userScrollEnabled = false,
-                ) {
-                    items(4) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            ShimmerBox(modifier = Modifier.size(artSize), cornerRadius = 12.dp)
-                            ShimmerBox(modifier = Modifier.width(artSize * 0.85f).height(12.dp), cornerRadius = 5.dp)
-                            ShimmerBox(modifier = Modifier.width(artSize * 0.55f).height(10.dp), cornerRadius = 5.dp)
-                        }
-                    }
-                }
-            }
-        }
+        Text(
+            text = "Loading music...",
+            style = MaterialTheme.typography.bodyMedium,
+            color = mono.inkSecondary,
+        )
     }
 }
 
@@ -658,27 +641,16 @@ fun TrackListSkeleton(
     rowCount: Int = 6,
     modifier: Modifier = Modifier,
 ) {
-    val scale = LocalUiScale.current.coerceIn(0.9f, 1.2f)
-    Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+    val mono = LocalMonochrome.current
+    Box(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
+        contentAlignment = Alignment.CenterStart,
     ) {
-        repeat(rowCount) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ShimmerBox(modifier = Modifier.size(40.dp * scale), cornerRadius = 8.dp)
-                Spacer(Modifier.width(10.dp))
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    ShimmerBox(modifier = Modifier.fillMaxWidth(0.72f).height(13.dp), cornerRadius = 5.dp)
-                    ShimmerBox(modifier = Modifier.fillMaxWidth(0.45f).height(10.dp), cornerRadius = 5.dp)
-                }
-            }
-        }
+        Text(
+            text = "Loading tracks...",
+            style = MaterialTheme.typography.bodyMedium,
+            color = mono.inkSecondary,
+        )
     }
 }
 

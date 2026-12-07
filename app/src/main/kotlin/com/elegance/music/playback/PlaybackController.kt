@@ -106,8 +106,6 @@ class PlaybackController @Inject constructor(
         val isPlaying = player.isPlaying
         val isBuffering = player.playbackState == Player.STATE_BUFFERING
 
-        updateListeningTracker(song = currentSong, isActivelyPlaying = isPlaying && !isBuffering)
-
         _state.update { prev ->
             prev.copy(
                 currentSong = currentSong,
@@ -130,15 +128,7 @@ class PlaybackController @Inject constructor(
             scope.launch {
                 while (isActive) {
                     controller?.let { mc ->
-                        val isPlaying = mc.isPlaying
-                        val isBuffering = mc.playbackState == Player.STATE_BUFFERING
-                        val idx = mc.currentMediaItemIndex
-                        val song =
-                            if (idx in 0 until mc.mediaItemCount) mc.getMediaItemAt(idx).toSongItem()
-                            else null
-                        updateListeningTracker(song = song, isActivelyPlaying = isPlaying && !isBuffering)
-
-                        if (isPlaying || isBuffering) {
+                        if (mc.isPlaying || mc.playbackState == Player.STATE_BUFFERING) {
                             _state.update {
                                 it.copy(
                                     positionMs = mc.currentPosition.coerceAtLeast(0L),
@@ -147,7 +137,7 @@ class PlaybackController @Inject constructor(
                             }
                         }
                     }
-                    delay(800L)
+                    delay(1_000L)
                 }
             }
     }
